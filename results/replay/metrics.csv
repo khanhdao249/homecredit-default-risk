@@ -1,0 +1,2 @@
+"model","features","rounds","roc_auc","average_precision","top_scored","positives_in_top","recall_at_10pct"
+"LightGBM",387,1130,0.790322845584706,0.283283737964352,9226,2820,0.378675976903451
