@@ -1,0 +1,2 @@
+"model","roc_auc","average_precision","top_scored","positives_in_top","recall_at_10pct","brier","log_loss"
+"Historical replay",0.790322845584706,0.283283737964352,9226,2820,0.378675976903451,0.065737950629907,0.236079641452458
