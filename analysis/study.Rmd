@@ -2,11 +2,11 @@
 
 **Dao Viet Khanh**  ·  Retail credit risk internship project  ·  March 2025
 
-[Project overview](../README.md) · [PDF case study](../docs/case-study.pdf) · [Data and setup](../data/README.md)
+[Five chapters](README.md) · [Project overview](../README.md) · [PDF case study](../docs/case-study.pdf) · [Data and setup](../data/README.md)
 
 How much of a model's ranking ability survives when we keep fewer predictors? I studied this question using the HOMECREDIT competition data. The outcome is `TARGET = 1`, the dataset's indicator of payment difficulty. It does not specify a monetary loss.
 
-This notebook reads aggregate tables. It can be knitted without any applicant records. The training scripts linked below reproduce the new comparison from raw data.
+This case study covers the four fixed models and the historical replay. The expanded analysis includes [tuning](04-tuning.md) and [validation](05-validation.md). This notebook reads aggregate tables. It can be knitted without any applicant records. The training scripts linked below reproduce the new comparison from raw data.
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(comment = NA, message = FALSE, warning = TRUE)
@@ -103,7 +103,7 @@ With 387 prepared predictors, the [replay](../scripts/replay.R) selected round *
 
 ![The maximum and mean external scores account for the two largest shares of LightGBM split gain.](../docs/figures/gain.png)
 
-The three leading predictors all use external scores. Together they contribute 21.25% of split gain. Correlated inputs can substitute for each other, so their individual ranks may change across fits. The original matrix was prepared before splitting, and the same validation split determined when to stop training. The difference from the application-only fit cannot be attributed solely to loan history.
+The [top 30 features](../docs/figures/gain-30.png) include bureau summaries and previous payment records. The three leading predictors all use external scores. Together they contribute 21.25% of split gain. Correlated inputs can substitute for each other, so their individual ranks may change across fits. The original matrix was prepared before splitting, and the same validation split determined when to stop training. The difference from the application-only fit cannot be attributed solely to loan history.
 
 ## 6. How much does feature selection cost?
 
