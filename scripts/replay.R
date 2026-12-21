@@ -1,6 +1,7 @@
 # Recheck the historical model using the author's already prepared matrices.
 # These local inputs are optional and are not part of the public workflow.
 source("R/evaluation.R")
+source("R/diagnostics.R")
 source("R/lightgbm.R")
 args <- commandArgs(trailingOnly = TRUE)
 if (!length(args) || length(args) > 2 || (length(args) == 2 && args[2] != "--predict")) {
@@ -31,6 +32,7 @@ metrics <- data.frame(model = "LightGBM", features = ncol(x), rounds = model$bes
                       evaluate(y[!train], scores))
 out <- file.path("artifacts", "replay")
 write_run(out, metrics, gain_table(model), y, train)
+save_diagnostics(out, list(diagnostics(y[!train], scores, "Historical replay")))
 
 if ("--predict" %in% args) {
   test <- read_prepared("test")
