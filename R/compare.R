@@ -4,7 +4,10 @@ compare_models <- function(x, y, train, demo = FALSE) {
   fit_x <- x[train, , drop = FALSE]
   val_x <- x[!train, , drop = FALSE]
   fit_y <- y[train]
+  reports <- list()
   record <- function(model, scores, rounds = NA_integer_, features = ncol(x)) {
+    report <- diagnostics(y[!train], as.numeric(scores), model)
+    reports[[model]] <<- report
     data.frame(model, features, rounds, evaluate(y[!train], as.numeric(scores)))
   }
 
@@ -12,6 +15,9 @@ compare_models <- function(x, y, train, demo = FALSE) {
   ridge <- glmnet::glmnet(fit_x, fit_y, family = "binomial", alpha = 0,
                           lambda = 0.01, thresh = 1e-6, standardize = TRUE)
   logistic <- record("Ridge logistic", predict(ridge, val_x, type = "response"))
+  weights <- as.numeric(coef(ridge))[-1L]
+  coefficients <- data.frame(feature = colnames(fit_x), estimate = weights,
+                             per_sd = weights * apply(fit_x, 2, sd))
   rm(ridge)
 
   message("Fitting XGBoost")
@@ -42,6 +48,7 @@ compare_models <- function(x, y, train, demo = FALSE) {
   small <- fit_lgb(fit_x[, keep, drop = FALSE], fit_y, params, rounds)
   reduced <- record("LightGBM reduced", predict(small, val_x[, keep, drop = FALSE]),
                     rounds, length(keep))
-  list(metrics = rbind(logistic, boosted, full, reduced), gain = importance,
+  list(diagnostics = reports, coefficients = coefficients,
+       metrics = rbind(logistic, boosted, full, reduced), gain = importance,
        params = params, rounds = rounds)
 }
