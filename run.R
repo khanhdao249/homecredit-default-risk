@@ -4,6 +4,7 @@ setDTthreads(4L)
 source("R/features.R")
 source("R/evaluation.R")
 source("R/lightgbm.R")
+source("R/diagnostics.R")
 source("R/compare.R")
 
 args <- commandArgs(trailingOnly = TRUE)
@@ -43,6 +44,8 @@ labeled <- seq_along(y)
 mat <- design_matrix(x[labeled], train)
 result <- compare_models(mat, y, train, demo = mode == "demo")
 write_run(out, result$metrics, result$gain, y, train)
+save_diagnostics(out, result$diagnostics)
+write.csv(result$coefficients, file.path(out, "coefficients.csv"), row.names = FALSE)
 
 if (predict_test) {
   # Relearn preprocessing on all labeled rows. Test rows never set the schema.

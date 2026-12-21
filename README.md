@@ -2,63 +2,72 @@
 
 **Dao Viet Khanh** · Retail credit risk internship project · R
 
-How many predictors do we need to rank applications by the likelihood of payment difficulties? In my LightGBM experiment, **100 features achieved 0.7877 validation ROC-AUC**. Tripling that number to 300 improved the score by just **0.0029**.
+How many cases of payment difficulty could a model identify if only one application in ten could be reviewed? In a validation sample of **92,253 applications**, tuned LightGBM ranked **2,572 of 7,447 positive cases** in the top tenth. That is **34.54% recall** at **27.88% precision**.
 
-[Read the analysis](analysis/study.md) · [View the four-page case study](docs/case-study.pdf) · [Open the R Markdown source](analysis/study.Rmd)
+[Read the walkthrough](analysis/README.md) · [Browse original figures](docs/originals/README.md) · [Explore rebuilt charts](docs/figures/README.md) · [Four-page case study](docs/case-study.pdf)
 
-![Validation ROC-AUC rose from 0.6877 at one feature to 0.7877 at 100 and peaked at 0.7906 at 300.](docs/figures/feature-count.png)
+![Positive cases captured as the review pool increases, compared with random ordering](docs/figures/capture.png)
 
+## Follow the project
 
-The chart uses the [20 runs recorded in the original notebook](results/feature_sweep.csv). The runs share a validation split, so small differences are exploratory.
+| Stage | What happens | R implementation |
+| --- | --- | --- |
+| [01 · Exploratory data analysis](analysis/01-exploration.md) | Examine 307,511 labeled applications, compare outcome groups and test each external score | [Exploration](R/exploration.R) |
+| [02 · Feature engineering](analysis/02-features.md) | Derive ratios, resolve missing values and summarize six related credit tables | [Applications](R/features.R) · [Loan histories](R/history.R) |
+| [03 · Model training](analysis/03-training.md) | Fit ridge logistic regression, XGBoost and two LightGBM variants on the same split | [Training](R/compare.R) |
+| [04 · Tuning](analysis/04-tuning.md) | Inspect nine LightGBM trials, per-round learning curves and three validation folds | [Bayesian search](R/tuning.R) |
+| [05 · Validation](analysis/05-validation.md) | Compare ranking, review capacity, calibration, Brier score and log loss | [Metrics](R/evaluation.R) · [Diagnostics](R/diagnostics.R) |
 
-## What the models found
+## Application-only results
 
-The [HOMECREDIT competition dataset](https://www.kaggle.com/competitions/home-credit-default-risk/data) contains 307,511 labeled applications. Only 24,825 (8.07%) have `TARGET = 1`. A model could reach 91.93% accuracy by missing every case of payment difficulty.
+The positive class, `TARGET = 1`, represents payment difficulty. It accounts for 8.07% of the [HOMECREDIT competition data](https://www.kaggle.com/competitions/home-credit-default-risk/data). All five fits used the same stratified split. The tuning search used only the training partition. Each model's highest-scored tenth contains 9,226 applications.
 
-I reran the comparison using just the application table. All four models used the same 215,258 training and 92,253 validation rows. The last column counts how many of the 7,447 positive cases landed in the highest-scored 10% of applications.
-
-| Application-only model | Inputs | ROC-AUC | Average precision | Cases in top 10% |
+| Model | Inputs | ROC-AUC | Average precision | Cases in top 10% |
 | --- | ---: | ---: | ---: | ---: |
 | Ridge logistic regression | 84 | 0.7466 | 0.2214 | 2,360 |
-| XGBoost | 84 | 0.7651 | 0.2477 | **2,570** |
-| LightGBM | 84 | **0.7671** | **0.2498** | 2,558 |
-| LightGBM with feature selection | 25 | 0.7633 | 0.2456 | 2,543 |
+| XGBoost | 84 | 0.7651 | 0.2477 | 2,570 |
+| LightGBM | 84 | 0.7671 | 0.2498 | 2,558 |
+| Reduced LightGBM | 25 | 0.7633 | 0.2456 | 2,543 |
+| Tuned LightGBM | 84 | **0.7672** | **0.2502** | **2,572** |
 
-LightGBM led overall. XGBoost found 12 more cases at the 10% cutoff. Reducing LightGBM to 25 predictors cost 0.0038 ROC-AUC.
+Tuning selected 417 rounds and gained 14 cases over fixed LightGBM. XGBoost came within two cases of the tuned fit at this cutoff. These small differences on a shared validation sample give limited evidence that the ordering would persist on new data.
 
-**Historical replay.** Using the original 387 prepared predictors, including credit history, LightGBM reached **0.7903 ROC-AUC** and **0.2833 average precision**. Its highest-scored tenth contained 37.9% of positive cases. The original preprocessing and early stopping differ from the application-only comparison. The [results guide](results/README.md) distinguishes both reruns from the scores in the March 2025 report.
+## From the original internship
+
+![Original validation ROC-AUC as the number of ranked predictors increases](docs/figures/feature-count.png)
+
+The historical [20-run feature experiment](results/feature_sweep.csv) reached **0.7877 ROC-AUC with 100 inputs**. Expanding to 300 added about 0.0029. A separate replay of the saved 387-input matrix reached 0.7903. It used preprocessing performed before the split and validation-based early stopping. The [case study](analysis/study.md) and [results guide](results/README.md) explain why this comparison differs from the application-only results.
+
+### Figure archive
+
+**Offline viewer** · Open [docs/gallery.html](docs/gallery.html) in a browser after downloading and extracting the repository. Search by subject, filter by collection, and switch between original versions. The Markdown galleries above work directly on GitHub.
+
+The [complete index](docs/originals/README.md) links 95 source appearances across 47 topics, including all 20 notebook plots. One identical diagram is shared between the report and slides, leaving 94 distinct files. Source variants appear together. The [22 rebuilt figures](docs/figures/README.md) include charts for which only code or numbers survived, alongside new diagnostics.
+
+[Exploration](docs/originals/exploration.md) · [External scores](docs/originals/scores.md) · [Feature engineering](docs/originals/engineering.md) · [Models and validation](docs/originals/models.md) · [Method illustrations](docs/originals/concepts.md)
 
 ## Run locally
 
-From the repository root, use R with `Rscript` on your path. The demo generates 3,000 synthetic applications and runs all four models without competition files.
+From the repository root with R installed, try the demo on 3,000 generated applications. No Kaggle download is needed for these steps.
 
 ```sh
-Rscript scripts/install.R
+Rscript scripts/install.R --analysis
 Rscript tests/checks.R
+Rscript tests/advanced.R
 Rscript run.R demo
+Rscript scripts/tune.R demo
+Rscript scripts/render.R
 ```
 
-For the real comparison, place `application_train.csv` in `data/raw/` or supply its directory as the last argument. See [data setup](data/README.md) for all six history tables and optional prediction export.
+To reproduce the application-only runs, follow [data setup](data/README.md) and place `application_train.csv` in `data/raw/`.
 
 ```sh
-Rscript scripts/profile.R
-Rscript run.R application
+Rscript scripts/profile.R data/raw
+Rscript scripts/explore.R data/raw
+Rscript run.R application data/raw
+Rscript scripts/tune.R application data/raw
 ```
 
-Local runs write to `artifacts/`. The repository contains aggregate metrics, feature names and figures. Datasets, fitted models, credentials and submission files stay outside Git.
+The optional history workflow uses six additional tables. Its joins, fits, tuning and test export were checked with synthetic records because the complete raw history export was unavailable. The original prepared matrix is separate and stays local.
 
-## Project map
-
-| Path | Purpose |
-| --- | --- |
-| [`run.R`](run.R) | Run the synthetic, application-only or history workflow |
-| [`R/`](R/) | Prepare features, aggregate loan histories, fit models and evaluate rankings |
-| [`analysis/`](analysis/) | Read the notebook online or edit its R Markdown source |
-| [`data/`](data/) | Get the dataset and select a workflow |
-| [`results/`](results/) | Inspect aggregate metrics, profiles and experiment provenance |
-| [`scripts/`](scripts/) | Install packages, rebuild charts, profile the data or replay the original model |
-| [`tests/`](tests/) | Check joins, missing values, split integrity and metrics using invented records |
-
-To rebuild the figures and GitHub notebook from the published aggregates, run `Rscript scripts/install.R --analysis` followed by `Rscript scripts/render.R`. These steps require no Kaggle download.
-
-This is a study of a competition dataset. A validation ranking alone cannot establish that the scores are calibrated, fair across groups or suitable for lending decisions.
+Rebuilt plots and notebooks use the curated [results](results/README.md). New local runs write to `artifacts/`. Raw records, trained objects and prediction files are excluded from Git. The project studies a competition dataset. A validation ranking alone cannot establish suitability for lending decisions.
