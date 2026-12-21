@@ -17,3 +17,5 @@ jobs:
         run: Rscript -e 'install.packages(c("data.table", "caTools"))'
       - name: Check features, joins and metrics on synthetic data
         run: Rscript --vanilla tests/checks.R
+      - name: Verify the tuning log, validation results and linked charts
+        run: Rscript --vanilla tests/advanced.R
