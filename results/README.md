@@ -1,6 +1,6 @@
 # How to trace each result
 
-[Project](../README.md) · [Walkthrough](../analysis/README.md) · [Rebuilt charts](../docs/figures/README.md)
+[Project](../README.md) · [Walkthrough](../analysis/README.md) · [Model charts](../docs/figures/README.md)
 
 These are aggregate snapshots. All rerun commands write to `artifacts/`, keeping the checked-in tables unchanged. Command examples assume the [data directory](../data/README.md) is in place.
 
@@ -8,11 +8,12 @@ These are aggregate snapshots. All rerun commands write to `artifacts/`, keeping
 | --- | --- | --- |
 | [Profile](profile.csv), [availability](availability.csv), [score bands](bands.csv), [missingness](missing.csv) | `Rscript scripts/profile.R` | `profile/` |
 | [EDA and feature audit](exploration/) | `Rscript scripts/explore.R` | `exploration/` |
+| [Feature group comparison](application/feature_groups.csv) | `Rscript scripts/feature_groups.R` | `feature-groups/` |
 | [Four fixed application models](application/) | `Rscript run.R application` | `application/` |
 | [Tuned application LightGBM](tuning/) | `Rscript scripts/tune.R application` | `tuning-application/` |
-| [Historical model replay](replay/) | `Rscript scripts/replay.R path/to/prepared` with the author's prepared training object | `replay/` |
-| [Feature-count experiment](feature_sweep.csv) | Twenty validation scores transcribed from the original R export | Historical |
-| [Report results](report.csv) | Chapter 4 of the March 2025 internship report | Historical |
+| [Credit history model](replay/) | `Rscript scripts/replay.R path/to/prepared` with my prepared training matrix | `replay/` |
+| [Feature-count experiment](feature_sweep.csv) | Twenty LightGBM fits with ranked predictors | Supplementary experiment |
+| [Competition scores](report.csv) | Validation and Kaggle ROC-AUC from my competition runs | Supplementary experiment |
 
 ## Exploration and features
 
@@ -26,7 +27,7 @@ These are aggregate snapshots. All rerun commands write to `artifacts/`, keeping
 | File | Meaning |
 | --- | --- |
 | `split.csv` | Training and validation counts. Seed 69, stratified 70/30 split in the original row order. |
-| `metrics.csv` | Input count, rounds, ROC-AUC, average precision and top-tenth counts. The historical fit is named LightGBM here and Historical replay in the comparison charts. |
+| `metrics.csv` | Input count, rounds, ROC-AUC, average precision and top-tenth counts. The prepared fit appears as LightGBM here and Credit history in the plots. |
 | `performance.csv` | Ranking measures plus mean squared probability error (Brier score) and binary log loss. |
 | `curves.csv` | At most 402 points per fit including the origin. Each saved point gives the selected share, recall, false-positive rate and precision. Metrics use every distinct score before thinning. |
 | `capacity.csv` | Selected, positive, missed and false-positive counts, precision, recall and lift at 1%, 5%, 10%, 20%, 50% and 100%. The cutoff includes ties. |
@@ -42,11 +43,11 @@ Average precision sums precision weighted by each increment in recall. ROC-AUC u
 - [Fold results](tuning/folds.csv) vary the fitting rows at fixed selected settings. The training sample overlaps the search sample. These scores describe stability, while the separate validation rows supply the final comparison.
 - A demo run and the optional history workflow write to separate directories. Neither contributes synthetic performance numbers to this snapshot.
 
-## Historical comparisons
+## Credit history and feature selection
 
-The feature experiment retains the original final label of 388. The available prepared matrix has 387 inputs after removing the identifier and target. The replay selected round 1,130 by early stopping on validation data. The matrix had already been prepared before splitting.
+I tested 20 sets of ranked variables. The final experiment was labeled 388. The prepared matrix I used for the credit history model has 387 inputs after I excluded the ID and target. I prepared the matrix before splitting and selected round 1,130 by early stopping on validation data.
 
-The report and presentation show different runs and different feature counts. The original source variants remain in the [archive](../docs/originals/models.md). Historical Kaggle scores were recorded in the source materials. Private test labels were unavailable for verification.
+I used different feature sets and tuning choices across my [competition runs](../docs/originals/models.md). I keep their leaderboard scores separate from the application-only experiments. Private test labels were unavailable.
 
 ## Reference environment
 

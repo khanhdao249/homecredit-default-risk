@@ -20,11 +20,12 @@ All paths below are relative to the repository root. Create `data/raw/` for your
 ```sh
 Rscript scripts/profile.R data/raw
 Rscript scripts/explore.R data/raw
+Rscript scripts/feature_groups.R data/raw
 Rscript run.R application data/raw
 Rscript scripts/tune.R application data/raw
 ```
 
-The first two commands create profiles, category rates, distribution summaries, tests, single-score curves and a feature audit. The next command compares four fixed models on a stratified split. The last runs nine LightGBM trials, checks the selected settings across three folds and evaluates the refit. The code checks that `SK_ID_CURR` is unique. It excludes this identifier and `TARGET` from the predictors. Indicators for categories seen in training are zero for an unseen category.
+The first two commands create profiles, category rates, distribution summaries, tests, single-score curves and a feature audit. I use `feature_groups.R` to compare four sets of engineered variables with two models. The next command compares four fixed models on a stratified split. The last runs nine LightGBM trials, checks the selected settings across three folds and evaluates the refit. The code checks that `SK_ID_CURR` is unique. It excludes this identifier and `TARGET` from the predictors. Indicators for categories seen in training are zero for an unseen category.
 
 ### Application data and loan history
 
@@ -33,7 +34,7 @@ Rscript run.R history data/raw
 Rscript scripts/tune.R history data/raw
 ```
 
-The six additional CSVs are large. The script selects the fields it needs and aggregates each branch before joining it. It keeps applicants without previous loans. This is a curated implementation of the original feature families. It does not construct an exact copy of the archived 387-column model matrix.
+The six additional CSVs are large. The script selects the fields it needs and aggregates each branch before joining it. It keeps applicants without previous loans. I tested this path with synthetic data. The separate 387-input comparison uses a prepared matrix with different preprocessing.
 
 ### Optional prediction file
 
@@ -44,16 +45,16 @@ Rscript run.R history data/raw --predict
 
 Choose the command matching your input files. After validation, the script learns preprocessing again on all labeled rows, fits the fixed 600-round LightGBM model and writes `artifacts/<mode>/submission.csv` with `SK_ID_CURR,TARGET` in test-file order. It sends nothing to Kaggle.
 
-### Replaying the original prepared data
+### Credit history model with prepared inputs
 
-This optional path is for someone who already has the original local R objects. Use only a trusted directory containing `application_train_no_na.rds` and, for prediction, `application_test_no_na.rds`. Kaggle supplies CSVs. The prepared objects are omitted from this repository.
+I used a prepared matrix for a separate experiment. This optional command requires a trusted local directory with `application_train_no_na.rds` and, for predictions, `application_test_no_na.rds`. Kaggle supplies CSVs. I exclude these prepared objects from Git.
 
 ```sh
 Rscript scripts/replay.R "path/to/prepared/files"
 Rscript scripts/replay.R "path/to/prepared/files" --predict
 ```
 
-The replay uses the notebook's seed, split, learning rate, depth, leaf settings and early stopping rule. When requested, the final fit uses the best validation round and takes IDs from the same test table it scores. The earlier notebook used a fixed round count for submission.
+I used the validation data for early stopping in this experiment. With `--predict` I refit at the selected round and take the IDs from the same test table I score.
 
 ### Local output
 

@@ -1,12 +1,12 @@
 # 02 · Build one feature row per application
 
-[Analysis guide](README.md) · [Original join and cleaning diagrams](../docs/originals/engineering.md) · [R Markdown](02-features.Rmd)
+[Analysis guide](README.md) · [Join and cleaning diagrams](../docs/originals/engineering.md) · [R Markdown](02-features.Rmd)
 
 
 
 ## Start with a single application
 
-The [application builder](../R/features.R) separates quantities calculated within a row from quantities learned across rows. The example uses simulated applications, so you can change the inputs without downloading competition data.
+I separated the [features I could calculate for one application](../R/features.R) from the quantities I had to learn from the training set. I used a simulated applicant to test a missing external score and zero credit amount.
 
 
 ``` r
@@ -40,13 +40,22 @@ The first row has the placeholder employment date and no first score. The two ob
 | Three external scores | Count, mean, minimum, maximum, squares, pairwise and three-way products | Availability, level and interactions |
 | Document flags | Sum observed flags | Number of documents indicated |
 
-The [EDA](01-exploration.md) uses fractional ages and tenures to preserve detail in its plots. The training columns use whole years.
+For a loan of 100,000 with an annuity of 5,000, income of 60,000 and goods worth 90,000, I get four different views of the obligation.
 
-## Keep the grain of the loan histories
+| Ratio | Value | Interpretation |
+| --- | ---: | --- |
+| Annuity / credit | 0.05 | The stated payment is 5% of the loan amount. |
+| Income / credit | 0.60 | Reported income equals 60% of the principal. |
+| Goods / income | 1.50 | The purchase costs 1.5 times reported income. |
+| Goods / credit | 0.90 | The listed price is 90% of the credit amount. |
 
-![Original application and loan relationships](../docs/originals/report/schema.png)
+I used fractional ages and tenures in the [EDA](01-exploration.md) and completed years when training the models. I treated the employment code `365243` as missing on 55,374 rows. Leaving it in would have produced impossible tenures and a misleading recent-job flag.
 
-Suppose a loan has 12 monthly balances and 10 installments. Joining both histories directly by loan would create 120 rows. The [history code](../R/history.R) reduces each history to a unique key before joining it. This prevents a month or an installment from being counted repeatedly.
+## How I avoided counting the same payment twice
+
+![application and loan relationships](../docs/originals/report/schema.png)
+
+A loan with 12 monthly balances and 10 installments would generate 120 rows if I joined those tables directly. In the [history pipeline](../R/history.R) I aggregated both branches separately before joining by loan. I then reduced the loan records to one row per applicant.
 
 | Branch | Group first | Summarize for each applicant |
 | --- | --- | --- |
@@ -99,9 +108,9 @@ matrix_x[1, c("EXT_SOURCE_1_NA", "EXT_SOURCE_MEAN", "EXT_AVAILABLE")]
 ##             1.0             0.5             2.0
 ```
 
-1. Extract category levels from fitting rows. Unknown and missing categories have zeros across the corresponding indicators.
-2. For each numeric variable with missing training values, create a flag. Impute non-finite entries with the training median. Skip fields that have no finite training values.
-3. Drop columns that are constant on the fitting rows. Apply the same column layout to evaluation rows. Repeat this procedure inside each tuning split and fold.
+1. I learned category levels from fitting rows. Unknown and missing categories have zeros across the corresponding indicators.
+2. I flagged missing numeric values when the training column had gaps, filled them with the training median and skipped columns with no finite training values.
+3. I removed constant columns and applied the same layout to the validation rows. I repeated these steps in each tuning split and fold.
 
 ![Training missingness before imputation](../docs/figures/feature-missingness.png)
 
@@ -134,8 +143,37 @@ knitr::kable(head(pairs, 5), format = "pipe", digits = 3)
 |FLAG_OWN_REALTY_N             |FLAG_OWN_REALTY_Y                  |      -1.000|
 |DEF_30_CNT_SOCIAL_CIRCLE_NA   |DEF_60_CNT_SOCIAL_CIRCLE_NA        |       1.000|
 
-The data contain **44 fields** after row-level engineering, expanding to **84 model inputs**. Some indicator pairs encode opposite answers to the same question. Others mark the same missing measurements. The audit flags absolute Pearson correlations of at least 0.90. The main comparison keeps these columns and uses a separate training-gain experiment to reduce the feature count. Correlated variables complicate the interpretation of individual coefficients and ranks.
+I encoded 44 fields into 84 model inputs. I checked for pairs with an absolute training correlation of at least 0.90. Some indicators represent opposite answers to the same question. Others flag the same missing measurement. I kept these columns for the main comparison and interpreted the coefficients in light of that overlap.
 
-The six-table history path is optional. Its joins, model fits, tuning and test export were exercised with synthetic records. The [historical matrix](study.md) comes from an earlier preparation process and contains 387 predictors.
+## Did the loan ratios or score features help more?
+
+I fit ridge logistic regression and LightGBM four times each. I kept all three individual scores, date transformations and raw monetary amounts in the core. I then tested the four ratios and eleven score features separately and together. I dropped each group before encoding so the corresponding missingness flags came out too. I held the split, penalty and boosting settings fixed.
+
+
+``` r
+experiment <- read.csv("../results/application/feature_groups.csv")
+experiment$extra_cases <- with(experiment, positives_in_top -
+  ave(positives_in_top, model, FUN = function(v) v[1]))
+knitr::kable(experiment[c("group", "model", "roc_auc", "positives_in_top", "extra_cases")],
+             format = "pipe", digits = 4,
+             col.names = c("Fields", "Model", "ROC-AUC", "Cases in top 10%", "Change vs core"))
+```
+
+
+
+|Fields                |Model          | ROC-AUC| Cases in top 10%| Change vs core|
+|:---------------------|:--------------|-------:|----------------:|--------------:|
+|Core                  |Ridge logistic |  0.7431|             2309|              0|
+|Core                  |LightGBM       |  0.7590|             2524|              0|
+|Core + ratios         |Ridge logistic |  0.7464|             2346|             37|
+|Core + ratios         |LightGBM       |  0.7674|             2563|             39|
+|Core + score features |Ridge logistic |  0.7434|             2317|              8|
+|Core + score features |LightGBM       |  0.7596|             2492|            -32|
+|All                   |Ridge logistic |  0.7466|             2360|             51|
+|All                   |LightGBM       |  0.7671|             2558|             34|
+
+The ratios alone brought **37 more cases** into the ridge queue and **39 more** into the LightGBM queue. Adding score features on top of the ratios gained 14 cases for ridge and lost five for LightGBM. The best group depended on the model. In particular, the most important feature in the full tree model contributed little extra information as part of the score group.
+
+I used [eight application fits](../scripts/feature_groups.R) for this comparison. I tested the optional history joins, training and prediction export on synthetic records. My [separate credit history experiment](study.md) used a prepared matrix with 387 predictors.
 
 [← Exploration](01-exploration.md) · [Field audit](../results/exploration/features.csv) · [Encoded columns](../results/exploration/design.csv) · [Next · Model training →](03-training.md)

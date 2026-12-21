@@ -1,10 +1,10 @@
-# HOMECREDIT · Rebuilt charts
+# HOMECREDIT · Model diagnostics
 
-[Walkthrough](../../analysis/README.md) · [Original figure archive](../originals/README.md) · [Aggregate data](../../results/README.md)
+[Walkthrough](../../analysis/README.md) · [Figure collection](../originals/README.md) · [Aggregate data](../../results/README.md)
 
 Choose any figure to open the full image. The [case study plotting code](../../scripts/figures.R) and [diagnostic plots](../../scripts/diagnostic_plots.R) generate these 22 charts. Run `Rscript scripts/render.R` from the repository root to reproduce them.
 
-The historical feature-count chart uses the recorded experiment. The historical gain charts and replay curves use the saved 387-input matrix rerun. Other results come from the competition application table. The original notebook did not save every model trace, so rebuilt plots describe the runs named in their captions.
+I generated the application charts from the [EDA](../../analysis/01-exploration.md), [training runs](../../analysis/03-training.md) and [tuning logs](../../analysis/04-tuning.md). The credit history plots use a separate prepared matrix and validation-based early stopping. The ranked-feature chart shows a supplementary experiment on a single split.
 
 ## Exploratory analysis
 
@@ -26,13 +26,13 @@ The historical feature-count chart uses the recorded experiment. The historical 
 | --- | --- |
 | [![Missing values before imputation](feature-missingness.png)](feature-missingness.png) | [![Single-score logistic ROC curves](single-score-roc.png)](single-score-roc.png) |
 
-| Ridge coefficients per standard deviation | Historical feature-count experiment |
+| Ridge coefficients per standard deviation | Ranked feature experiment |
 | --- | --- |
-| [![Ridge coefficients per standard deviation](ridge-coefficients.png)](ridge-coefficients.png) | [![Historical feature-count experiment](feature-count.png)](feature-count.png) |
+| [![Ridge coefficients per standard deviation](ridge-coefficients.png)](ridge-coefficients.png) | [![Ranked feature experiment](feature-count.png)](feature-count.png) |
 
-| Historical LightGBM top ten | Historical LightGBM top 30 |
+| Credit history model top ten | Credit history model top 30 |
 | --- | --- |
-| [![Historical LightGBM top ten](gain.png)](gain.png) | [![Historical LightGBM top 30](gain-30.png)](gain-30.png) |
+| [![Credit history model top ten](gain.png)](gain.png) | [![Credit history model top 30](gain-30.png)](gain-30.png) |
 
 ## Tuning and comparison
 

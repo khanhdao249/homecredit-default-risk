@@ -65,7 +65,7 @@ describe_applications <- function(app) {
   list(categories = cats, distributions = densities, summaries = stats, tests = tests)
 }
 
-# Repeat the notebook's one-score logistic models. Each source uses its own
+# Fit one logistic model per external score. Each source uses its own
 # complete cases, so the three validation populations differ.
 single_scores <- function(app) {
   outputs <- lapply(paste0("EXT_SOURCE_", 1:3), function(nm) {

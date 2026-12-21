@@ -20,6 +20,7 @@ artifacts/
 *.pptx
 *.pdf
 !docs/case-study.pdf
+!docs/slides.pdf
 *_model.txt
 *.pem
 *.rdp
@@ -44,6 +45,7 @@ artifacts/
 !results/application/coefficients.csv
 !results/application/curves.csv
 !results/application/gain.csv
+!results/application/feature_groups.csv
 !results/application/metrics.csv
 !results/application/performance.csv
 !results/application/split.csv

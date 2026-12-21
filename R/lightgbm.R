@@ -1,5 +1,4 @@
-# Parameters from the feature-count experiment. The notebook left bagging
-# frequency at zero, so its bagging fraction had no effect.
+# Fixed LightGBM baseline. A bagging frequency of zero disables row sampling.
 lgb_parameters <- function() {
   list(objective = "binary", metric = "auc", boosting_type = "gbdt",
        learning_rate = 0.0270331, num_leaves = 86L, max_depth = 6L,

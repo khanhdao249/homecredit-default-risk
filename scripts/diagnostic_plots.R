@@ -3,7 +3,11 @@ source("scripts/figures.R")
 load_table <- function(dir, name) read.csv(file.path("results", dir, paste0(name, ".csv")))
 eda <- function(name) load_table("exploration", name)
 tuned <- function(name) load_table("tuning", name)
-combine <- function(name) do.call(rbind, lapply(c("application", "tuning", "replay"), load_table, name))
+combine <- function(name) {
+  scores <- do.call(rbind, lapply(c("application", "tuning", "replay"), load_table, name))
+  scores$model[scores$model == "Historical replay"] <- "Credit history"
+  scores
+}
 chart_theme <- function() {
   theme_study() + theme(
     legend.position = "top", legend.justification = "left", legend.title = element_blank(),
@@ -15,11 +19,11 @@ chart_theme <- function() {
   )
 }
 pc <- function(x) sprintf("%.0f%%", 100 * x)
-blue <- "#156780"
-teal <- "#00776B"
-palette <- c("Ridge logistic" = muted, "XGBoost" = blue, "LightGBM" = plum,
+aubergine <- "#39204E"
+rust <- "#A33F0C"
+palette <- c("Ridge logistic" = muted, "XGBoost" = aubergine, "LightGBM" = plum,
              "LightGBM reduced" = "#9672AD", "Tuned LightGBM" = orange,
-             "Historical replay" = teal)
+             "Credit history" = rust)
 
 # Exploratory analysis
 dens <- eda("distributions")
@@ -75,7 +79,7 @@ summary_scores <- eda("single_scores")
 names_for_scores <- with(summary_scores, setNames(sprintf("Score %d   %.4f", 1:3, auc), source))
 g <- ggplot(singles, aes(fpr, recall, colour = model)) +
   geom_abline(slope = 1, intercept = 0, linetype = 2, colour = muted) +
-  geom_line(linewidth = 1) + scale_colour_manual(values = c(plum, orange, teal), labels = names_for_scores) +
+  geom_line(linewidth = 1) + scale_colour_manual(values = c(plum, orange, rust), labels = names_for_scores) +
   scale_x_continuous(labels = pc) + scale_y_continuous(labels = pc) +
   labs(title = "Single-score logistic regression",
        subtitle = "ROC curves and validation AUC for each available external score",
@@ -149,11 +153,11 @@ g <- ggplot(metrics, aes(roc_auc, reorder(model, roc_auc))) +
   scale_x_continuous(limits = c(.73, .8)) + labs(
     title = "Ranking performance across six fits",
     subtitle = "Validation ROC-AUC   /   92,253 applications",
-    x = NULL, y = NULL, caption = "The historical replay used a different feature matrix and validation-based early stopping.") +
+    x = NULL, y = NULL, caption = "I used a separate matrix and validation-based early stopping for the credit history model.") +
   chart_theme()
 save_chart(g, "comparison", 4.65)
 
-focus_models <- c("Ridge logistic", "LightGBM", "Tuned LightGBM", "Historical replay")
+focus_models <- c("Ridge logistic", "LightGBM", "Tuned LightGBM", "Credit history")
 validation_plot <- function(metric, title, sub, x_title, y_title, file) {
   d <- curves[curves$model %in% focus_models, ]
   d$x <- switch(metric, roc = d$fpr, pr = d$recall, capture = d$share)
@@ -194,7 +198,7 @@ panels <- function(pr = FALSE) {
   metric <- if (pr) metrics$average_precision else metrics$roc_auc
   prefix <- if (pr) "AP" else "AUC"
   order <- c("Ridge logistic", "XGBoost", "LightGBM", "LightGBM reduced",
-             "Tuned LightGBM", "Historical replay")
+             "Tuned LightGBM", "Credit history")
   labels <- setNames(sprintf("%s   /   %s %.4f", metrics$model, prefix, metric), metrics$model)
   d$panel <- factor(d$model, levels = order, labels = labels[order])
   total <- subset(tuned("split"), split == "validation")
@@ -219,7 +223,7 @@ panels <- function(pr = FALSE) {
            "Area under the ROC curve shown above each panel   /   dashed diagonal marks chance",
          x = if (pr) "Recall" else "False positive rate",
          y = if (pr) "Precision" else "True positive rate",
-         caption = "The historical replay used a different feature matrix and validation-based early stopping.") +
+         caption = "I used a separate matrix and validation-based early stopping for the credit history model.") +
     chart_theme() + theme(strip.text = element_text(size = 11))
   save_chart(g, if (pr) "pr-panels" else "roc-panels", 9.4)
 }
@@ -232,7 +236,7 @@ g <- ggplot(gain30, aes(gain, reorder(feature, gain))) +
   geom_text(aes(label = sprintf("%.2f%%", 100 * gain)), colour = ink, hjust = -.22, size = 3.15) +
   scale_x_continuous(labels = pc, expand = expansion(mult = c(0, .2))) +
   labs(title = "The 30 largest shares of split gain",
-       subtitle = "Historical LightGBM replay   /   387 predictors   /   original feature names",
+       subtitle = "Credit history model with 387 predictors",
        caption = "Gain measures a feature's contribution to the fitted trees. Correlated features can share gain.",
        x = NULL, y = NULL) + chart_theme() + theme(axis.text.y = element_text(size = 8.6))
 save_chart(g, "gain-30", 10.1)

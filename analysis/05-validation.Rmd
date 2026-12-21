@@ -8,7 +8,7 @@ knitr::opts_chunk$set(message = FALSE, error = FALSE)
 
 ## Did tuning change the ranking?
 
-The application-only comparisons use the same **92,253 validation rows**, of which 7,447 had payment difficulties. The nine-trial search froze the parameters and round count before this evaluation. This split has also been inspected in earlier experiments, so it remains a comparison sample.
+I compared the application models on **92,253 validation rows**, including 7,447 cases of payment difficulty. I chose the tuning settings and round count on an inner split. I reused the outer validation sample for several model and feature comparisons, so I would test the final choice on a later period.
 
 ```{r performance}
 fixed <- read.csv("../results/application/performance.csv")
@@ -22,11 +22,11 @@ c(auc_change = tuned$roc_auc - base$roc_auc,
   extra_cases = tuned$positives_in_top - base$positives_in_top)
 ```
 
-The tuned fit gained about **0.00009 ROC-AUC** and found 14 more cases than fixed LightGBM at the 10% cutoff. Fixed LightGBM had a marginally smaller log loss. The results are close enough that this comparison alone gives little reason to prefer one configuration.
+I gained **212 cases over ridge logistic regression** and two over XGBoost at the same 10% review capacity. Fine-tuning contributed 14 cases over fixed LightGBM and about 0.00009 ROC-AUC. The fixed model had marginally lower log loss. The choice of model family mattered more here than tuning the number and shape of trees.
 
-![Validation ROC-AUC of the application fits and historical replay](../docs/figures/comparison.png)
+![Validation ROC-AUC of the application fits and credit history model](../docs/figures/comparison.png)
 
-The historical replay is shown for context. It used 387 previously prepared predictors, including credit history, and reused validation for early stopping. Its 0.7903 AUC cannot isolate the effect of adding history. The [historical study](study.md) explains the different preparation and validation procedures.
+I included a [credit history model](study.md) for context. I used 387 previously prepared predictors and reused the validation split for early stopping. Its 0.7903 ROC-AUC cannot isolate the effect of adding history.
 
 ## Read the two ranking curves together
 
@@ -87,6 +87,6 @@ The deciles use average ranks. The first bin has 9,225 rows, while a 10% capacit
 
 ## Limits of this validation
 
-A random split gives little evidence about performance in later months. Decile averages can hide errors within a group. Before any operational use, the study would need independent validation across time, a review of subgroup errors and an explicit cost model. No private competition test labels were available.
+I would keep logistic regression as a benchmark and validate the tree models on applications from a later period. I would check errors within groups and compare the cost of missed cases with the workload of extra reviews. The target measures payment difficulty. It cannot tell me how applicants would have fared under a different approval policy.
 
-[← Tuning](04-tuning.md) · [Aggregate results](../results/README.md) · [Original figures](../docs/originals/README.md) · [Back to project](../README.md)
+[← Tuning](04-tuning.md) · [Aggregate results](../results/README.md) · [Figure collection](../docs/originals/README.md) · [Back to project](../README.md)

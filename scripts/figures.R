@@ -1,18 +1,18 @@
 # Rebuild the three charts from aggregate results alone.
 suppressPackageStartupMessages(library(ggplot2))
 ink <- "#231C36"
-plum <- "#653A92"
-orange <- "#CE4A19"
+plum <- "#5E2D86"
+orange <- "#E46E22"
 muted <- "#615972"
 grid <- "#E4DEEB"
-paper <- "#FBFAFD"
+paper <- "#FFFFFF"
 
 theme_study <- function() {
   theme_minimal(base_size = 13, base_family = "sans") +
     theme(plot.background = element_rect(fill = paper, colour = NA),
           plot.title.position = "plot", plot.caption.position = "plot",
           plot.margin = margin(20, 32, 18, 24),
-          plot.title = element_text(size = 20, face = "bold", colour = ink,
+          plot.title = element_text(size = 20, face = "bold", colour = plum,
                                     margin = margin(b = 6)),
           plot.subtitle = element_text(colour = muted, size = 12, margin = margin(b = 17)),
           plot.caption = element_text(hjust = 0, size = 10.5, colour = muted,
@@ -43,7 +43,7 @@ p <- ggplot(sweep, aes(features, validation_auc)) +
                      expand = expansion(0)) +
   labs(title = "Most of the gain came from the first 100 features",
        subtitle = "LightGBM validation ROC-AUC by number of ranked features",
-       caption = "Original notebook   /   20 runs on one split. The horizontal axis uses a log scale.") +
+       caption = "I evaluated 20 feature sets on the same split. The horizontal axis uses a log scale.") +
   theme_study()
 save_chart(p, "feature-count", 4.85)
 
@@ -57,7 +57,7 @@ p <- ggplot(bands, aes(band, positive_rate)) +
             size = 3.8, fontface = "bold") +
   geom_hline(yintercept = base_rate, colour = orange, linewidth = .7, linetype = "dashed") +
   annotate("text", x = 9.4, y = base_rate + .022, hjust = 1, label = "8.07% overall",
-           size = 4, fontface = "bold", colour = orange) +
+           size = 4, fontface = "bold", colour = "#AD420F") +
   scale_x_continuous(breaks = bands$band, labels = sprintf("%.1f", bands$band / 10),
                      expand = expansion(add = .55)) +
   scale_y_continuous(breaks = seq(0, .35, .1), limits = c(0, .38), expand = expansion(0),
@@ -79,7 +79,7 @@ p <- ggplot(gain, aes(gain, reorder(label, gain))) +
   geom_text(aes(label = pct(gain)), hjust = -.22, size = 3.8, colour = ink, fontface = "bold") +
   scale_x_continuous(expand = expansion(mult = c(0, .14))) +
   labs(title = "External scores led the LightGBM ranking",
-       subtitle = "Ten largest shares of total split gain  /  387-predictor replay",
+       subtitle = "Ten largest shares of total split gain  /  credit history model",
        caption = "Gain measures a feature’s contribution to the fitted trees. Correlated features can share that gain.") +
   theme_study() + theme(panel.grid = element_blank(), axis.text.x = element_blank())
 save_chart(p, "gain", 5.3)

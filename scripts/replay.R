@@ -1,4 +1,4 @@
-# Recheck the historical model using the author's already prepared matrices.
+# Fit LightGBM on prepared application and credit history matrices.
 # These local inputs are optional and are not part of the public workflow.
 source("R/evaluation.R")
 source("R/diagnostics.R")

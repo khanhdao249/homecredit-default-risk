@@ -6,33 +6,33 @@
 <title>Figure library · HOMECREDIT Default Risk</title>
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:light;--text:#241d35;--muted:#665d76;--violet:#653593;--rule:#e4deeb;--paper:#f8f6fb;--teal:#08665d}
+:root{color-scheme:light;--text:#241d35;--muted:#665d76;--violet:#5E2D86;--rule:#e4deeb;--paper:#fff;--orange:#AD420F}
 body{margin:0;color:var(--text);background:var(--paper);font:16px/1.5 system-ui,sans-serif}
 main,header>div{max-width:1330px;padding:0 4vw;margin:auto}
-header{background:#241735;color:white;padding:36px 0 34px;border-bottom:4px solid #e67c42}
-.brand,small{font-size:.77rem;letter-spacing:.11em;text-transform:uppercase;font-weight:700}
-.brand{color:#e1c4ff}
+header{background:white;color:var(--violet);padding:36px 0 8px}
+small{font-size:.77rem;letter-spacing:.11em;text-transform:uppercase;font-weight:700}
+
 h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.04em;margin:8px 0 6px;line-height:1.15}
-header p{color:#e3ddeb;margin:8px 0 0}
-input,select,button,.link{font:inherit;color:inherit;background:white;border:1px solid #d6cfe0;border-radius:8px;padding:10px 13px;min-height:44px}
+header p{color:var(--text);margin:8px 0 0}
+input,select,button,.link{font:inherit;color:inherit;background:white;border:1px solid #d6cfe0;padding:10px 13px;min-height:44px}
 button,.link,select{cursor:pointer}
 a{color:var(--violet)}
 button:hover,.link:hover{border-color:var(--violet);color:var(--violet)}
-:focus-visible{outline:3px solid #9961ca;outline-offset:3px}
+:focus-visible{outline:3px solid #E46E22;outline-offset:3px}
 .controls{display:grid;grid-template-columns:1.45fr 1fr 1fr auto;align-items:end;gap:14px;padding-top:24px}
 label{font-weight:600;font-size:.84rem;min-width:0}
 input,select{margin-top:5px;width:100%;font-size:1rem;font-weight:400}
 #reset{color:var(--violet);font-weight:600}
 #count{font-size:.93rem;color:var(--muted);margin:18px 0 14px}
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:20px}
-.card{display:flex;flex-direction:column;align-items:stretch;text-align:left;overflow:hidden;border-color:var(--rule);border-radius:13px;padding:0;box-shadow:0 3px 10px #24173508}
+.card{display:flex;flex-direction:column;align-items:stretch;text-align:left;overflow:hidden;border:0;padding:0}
 .card img{width:100%;height:auto;aspect-ratio:1.75;object-fit:contain;background:white;padding:8px;border-bottom:1px solid var(--rule)}
 .card span{display:flex;justify-content:space-between;align-items:center;padding:16px 17px 0;font-size:.78rem;color:var(--muted);gap:8px}
 small{font-size:.68rem;color:var(--violet);letter-spacing:.07em}
-.original small{color:var(--teal)}
+.original small{color:var(--orange)}
 .card strong{padding:7px 17px 19px;font-size:1.06rem;line-height:1.35;letter-spacing:-.015em}
 footer{padding:28px 0;color:var(--muted);font-size:.9rem}
-dialog{background:white;color:var(--text);border:0;border-radius:14px;width:min(1260px,96vw);max-width:96vw;padding:20px;max-height:96vh;max-height:96dvh}
+dialog{background:white;color:var(--text);border:0;width:min(1260px,96vw);max-width:96vw;padding:20px;max-height:96vh;max-height:96dvh}
 dialog::backdrop{background:#21162bdd}
 body:has(dialog[open]){overflow:hidden}
 .row{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
@@ -49,17 +49,17 @@ button[aria-pressed=true]{background:var(--violet);color:white;border-color:var(
 </head>
 <body>
 <header><div>
-<div class="brand">HOMECREDIT &nbsp; / &nbsp; Default Risk</div>
-<h1>Figure library</h1>
-<p>Explore 47 original topics and 22 rebuilt charts. Open a figure to switch between source versions.</p>
+
+<h1>HOMECREDIT model figures</h1>
+<p>I used these charts to explore the applications, design the features and compare my models. Select a figure to see it at full size.</p>
 </div></header>
 <main>
 <div class="controls">
 <label>Search figures<input id="search" type="search" placeholder="Try ROC, income or LightGBM"></label>
 <label>Collection<select id="source">
 <option value="">All collections</option>
-<option>Original</option><option>Rebuilt</option><option>Notebook</option><option>Report</option>
-<option value="Slide">Presentation</option><option value="R chunk">R plots</option><option>Saved plot</option>
+<option value="Collection">Additional figures</option><option>Analysis</option><option>Notebook</option><option>Study</option>
+<option>Talk</option><option value="R chunk">R plots</option><option>Saved plot</option>
 </select></label>
 <label>Topic<select id="topic"><option value="">All topics</option></select></label>
 <button id="reset">Reset</button>
@@ -67,7 +67,7 @@ button[aria-pressed=true]{background:var(--violet);color:white;border-color:var(
 <p id="count" aria-live="polite"></p>
 <div id="cards"></div>
 <noscript>Enable JavaScript to filter figures or open the figure indexes in the originals and figures folders.</noscript>
-<footer>Dao Viet Khanh &nbsp; · &nbsp; Retail credit risk internship project &nbsp; · &nbsp; Original exports retain their labels and formatting.</footer>
+<footer>Dao Viet Khanh &nbsp; · &nbsp; Retail credit risk internship project &nbsp; · &nbsp; HOMECREDIT Default Risk</footer>
 </main>
 <dialog id="viewer" aria-labelledby="title">
 <div class="row"><h2 id="title"></h2><button id="close" autofocus>Close ×</button></div>
@@ -78,93 +78,93 @@ button[aria-pressed=true]{background:var(--violet);color:white;border-color:var(
 </dialog>
 <script>
 const data = [
-  {"title": "Age, tenure, income and children", "group": "Exploratory analysis", "files": [["Rebuilt", "figures/population.png"]]},
-  {"title": "External score densities", "group": "Exploratory analysis", "files": [["Rebuilt", "figures/external-scores.png"]]},
-  {"title": "Education and income groups", "group": "Exploratory analysis", "files": [["Rebuilt", "figures/education-income.png"]]},
-  {"title": "Occupation groups", "group": "Exploratory analysis", "files": [["Rebuilt", "figures/occupations.png"]]},
-  {"title": "Household, ownership and contract groups", "group": "Exploratory analysis", "files": [["Rebuilt", "figures/household.png"]]},
-  {"title": "Mean external score bands", "group": "Exploratory analysis", "files": [["Rebuilt", "figures/score-bands.png"]]},
-  {"title": "Missing values before imputation", "group": "Features and training", "files": [["Rebuilt", "figures/feature-missingness.png"]]},
-  {"title": "Single-score logistic ROC curves", "group": "Features and training", "files": [["Rebuilt", "figures/single-score-roc.png"]]},
-  {"title": "Ridge coefficients per standard deviation", "group": "Features and training", "files": [["Rebuilt", "figures/ridge-coefficients.png"]]},
-  {"title": "Historical feature-count experiment", "group": "Features and training", "files": [["Rebuilt", "figures/feature-count.png"]]},
-  {"title": "Historical LightGBM top ten", "group": "Features and training", "files": [["Rebuilt", "figures/gain.png"]]},
-  {"title": "Historical LightGBM top 30", "group": "Features and training", "files": [["Rebuilt", "figures/gain-30.png"]]},
-  {"title": "Bayesian search trials", "group": "Tuning and comparison", "files": [["Rebuilt", "figures/search.png"]]},
-  {"title": "Training and inner validation by round", "group": "Tuning and comparison", "files": [["Rebuilt", "figures/learning-curve.png"]]},
-  {"title": "Split gain before and after tuning", "group": "Tuning and comparison", "files": [["Rebuilt", "figures/gain-comparison.png"]]},
-  {"title": "Ranking across all six fits", "group": "Tuning and comparison", "files": [["Rebuilt", "figures/comparison.png"]]},
-  {"title": "ROC comparison", "group": "Validation", "files": [["Rebuilt", "figures/roc.png"]]},
-  {"title": "ROC curves by model", "group": "Validation", "files": [["Rebuilt", "figures/roc-panels.png"]]},
-  {"title": "Precision and recall", "group": "Validation", "files": [["Rebuilt", "figures/precision-recall.png"]]},
-  {"title": "Precision and recall by model", "group": "Validation", "files": [["Rebuilt", "figures/pr-panels.png"]]},
-  {"title": "Positive cases by review capacity", "group": "Validation", "files": [["Rebuilt", "figures/capture.png"]]},
-  {"title": "Calibration by validation decile", "group": "Validation", "files": [["Rebuilt", "figures/calibration.png"]]},
-  {"title": "Payment difficulty by count", "group": "Exploratory analysis", "files": [["Notebook 1", "originals/notebook/target.png"], ["Report p. 10", "originals/report/target.png"], ["Slide 12", "originals/presentation/target.png"], ["Saved plot", "originals/exports/target.png"]]},
-  {"title": "Payment difficulties within each gender", "group": "Exploratory analysis", "files": [["Notebook 2", "originals/notebook/gender.png"], ["Report p. 11", "originals/report/gender.png"], ["Slide 13", "originals/presentation/gender.png"]]},
-  {"title": "Gender composition within each outcome", "group": "Exploratory analysis", "files": [["Slide 13", "originals/presentation/gender-composition.png"], ["Saved plot", "originals/exports/gender-composition.png"]]},
-  {"title": "Age by payment outcome", "group": "Exploratory analysis", "files": [["Notebook 3", "originals/notebook/age.png"], ["Report p. 12", "originals/report/age.png"], ["Slide 14", "originals/presentation/age.png"], ["Saved plot", "originals/exports/age.png"], ["R chunk 9", "originals/chunks/age.png"]]},
-  {"title": "Employment duration by payment outcome", "group": "Exploratory analysis", "files": [["Notebook 4", "originals/notebook/tenure.png"], ["Report p. 12", "originals/report/tenure.png"], ["Slide 16", "originals/presentation/tenure.png"], ["Saved plot", "originals/exports/tenure.png"], ["R chunk 11", "originals/chunks/tenure.png"]]},
+  {"title": "Age, tenure, income and children", "group": "Exploratory analysis", "files": [["Analysis", "figures/population.png"]]},
+  {"title": "External score densities", "group": "Exploratory analysis", "files": [["Analysis", "figures/external-scores.png"]]},
+  {"title": "Education and income groups", "group": "Exploratory analysis", "files": [["Analysis", "figures/education-income.png"]]},
+  {"title": "Occupation groups", "group": "Exploratory analysis", "files": [["Analysis", "figures/occupations.png"]]},
+  {"title": "Household, ownership and contract groups", "group": "Exploratory analysis", "files": [["Analysis", "figures/household.png"]]},
+  {"title": "Mean external score bands", "group": "Exploratory analysis", "files": [["Analysis", "figures/score-bands.png"]]},
+  {"title": "Missing values before imputation", "group": "Features and training", "files": [["Analysis", "figures/feature-missingness.png"]]},
+  {"title": "Single-score logistic ROC curves", "group": "Features and training", "files": [["Analysis", "figures/single-score-roc.png"]]},
+  {"title": "Ridge coefficients per standard deviation", "group": "Features and training", "files": [["Analysis", "figures/ridge-coefficients.png"]]},
+  {"title": "Ranked feature experiment", "group": "Features and training", "files": [["Analysis", "figures/feature-count.png"]]},
+  {"title": "Credit history model top ten", "group": "Features and training", "files": [["Analysis", "figures/gain.png"]]},
+  {"title": "Credit history model top 30", "group": "Features and training", "files": [["Analysis", "figures/gain-30.png"]]},
+  {"title": "Bayesian search trials", "group": "Tuning and comparison", "files": [["Analysis", "figures/search.png"]]},
+  {"title": "Training and inner validation by round", "group": "Tuning and comparison", "files": [["Analysis", "figures/learning-curve.png"]]},
+  {"title": "Split gain before and after tuning", "group": "Tuning and comparison", "files": [["Analysis", "figures/gain-comparison.png"]]},
+  {"title": "Ranking across all six fits", "group": "Tuning and comparison", "files": [["Analysis", "figures/comparison.png"]]},
+  {"title": "ROC comparison", "group": "Validation", "files": [["Analysis", "figures/roc.png"]]},
+  {"title": "ROC curves by model", "group": "Validation", "files": [["Analysis", "figures/roc-panels.png"]]},
+  {"title": "Precision and recall", "group": "Validation", "files": [["Analysis", "figures/precision-recall.png"]]},
+  {"title": "Precision and recall by model", "group": "Validation", "files": [["Analysis", "figures/pr-panels.png"]]},
+  {"title": "Positive cases by review capacity", "group": "Validation", "files": [["Analysis", "figures/capture.png"]]},
+  {"title": "Calibration by validation decile", "group": "Validation", "files": [["Analysis", "figures/calibration.png"]]},
+  {"title": "Payment difficulty by count", "group": "Exploratory analysis", "files": [["Notebook 1", "originals/notebook/target.png"], ["Study", "originals/report/target.png"], ["Talk", "originals/presentation/target.png"], ["Saved plot", "originals/exports/target.png"]]},
+  {"title": "Payment difficulties within each gender", "group": "Exploratory analysis", "files": [["Notebook 2", "originals/notebook/gender.png"], ["Study", "originals/report/gender.png"], ["Talk", "originals/presentation/gender.png"]]},
+  {"title": "Gender composition within each outcome", "group": "Exploratory analysis", "files": [["Talk", "originals/presentation/gender-composition.png"], ["Saved plot", "originals/exports/gender-composition.png"]]},
+  {"title": "Age by payment outcome", "group": "Exploratory analysis", "files": [["Notebook 3", "originals/notebook/age.png"], ["Study", "originals/report/age.png"], ["Talk", "originals/presentation/age.png"], ["Saved plot", "originals/exports/age.png"], ["R chunk 9", "originals/chunks/age.png"]]},
+  {"title": "Employment duration by payment outcome", "group": "Exploratory analysis", "files": [["Notebook 4", "originals/notebook/tenure.png"], ["Study", "originals/report/tenure.png"], ["Talk", "originals/presentation/tenure.png"], ["Saved plot", "originals/exports/tenure.png"], ["R chunk 11", "originals/chunks/tenure.png"]]},
   {"title": "Payment difficulties across five income bands", "group": "Exploratory analysis", "files": [["Notebook 5", "originals/notebook/income-groups.png"]]},
-  {"title": "Income by payment outcome", "group": "Exploratory analysis", "files": [["Notebook 6", "originals/notebook/income.png"], ["Report p. 13", "originals/report/income.png"], ["Slide 15", "originals/presentation/income.png"]]},
-  {"title": "Education", "group": "Exploratory analysis", "files": [["Notebook 11", "originals/notebook/education.png"], ["Report p. 14", "originals/report/education.png"], ["Slide 17", "originals/presentation/education.png"], ["R chunk 20", "originals/chunks/education.png"]]},
-  {"title": "Three occupation groups", "group": "Exploratory analysis", "files": [["Notebook 12", "originals/notebook/occupation.png"], ["Slide 18", "originals/presentation/occupation.png"], ["Saved plot", "originals/exports/occupation.png"]]},
-  {"title": "Individual occupation categories", "group": "Exploratory analysis", "files": [["Report p. 15", "originals/report/jobs.png"]]},
-  {"title": "Real estate ownership", "group": "Exploratory analysis", "files": [["Notebook 13", "originals/notebook/property.png"], ["Report p. 16", "originals/report/property.png"]]},
-  {"title": "Car ownership", "group": "Exploratory analysis", "files": [["Notebook 14", "originals/notebook/car.png"], ["Report p. 16", "originals/report/car.png"], ["R chunk 25", "originals/chunks/car.png"]]},
-  {"title": "Family status", "group": "Exploratory analysis", "files": [["Notebook 15", "originals/notebook/family.png"], ["Report p. 17", "originals/report/family.png"]]},
+  {"title": "Income by payment outcome", "group": "Exploratory analysis", "files": [["Notebook 6", "originals/notebook/income.png"], ["Study", "originals/report/income.png"], ["Talk", "originals/presentation/income.png"]]},
+  {"title": "Education", "group": "Exploratory analysis", "files": [["Notebook 11", "originals/notebook/education.png"], ["Study", "originals/report/education.png"], ["Talk", "originals/presentation/education.png"], ["R chunk 20", "originals/chunks/education.png"]]},
+  {"title": "Three occupation groups", "group": "Exploratory analysis", "files": [["Notebook 12", "originals/notebook/occupation.png"], ["Talk", "originals/presentation/occupation.png"], ["Saved plot", "originals/exports/occupation.png"]]},
+  {"title": "Individual occupation categories", "group": "Exploratory analysis", "files": [["Study", "originals/report/jobs.png"]]},
+  {"title": "Real estate ownership", "group": "Exploratory analysis", "files": [["Notebook 13", "originals/notebook/property.png"], ["Study", "originals/report/property.png"]]},
+  {"title": "Car ownership", "group": "Exploratory analysis", "files": [["Notebook 14", "originals/notebook/car.png"], ["Study", "originals/report/car.png"], ["R chunk 25", "originals/chunks/car.png"]]},
+  {"title": "Family status", "group": "Exploratory analysis", "files": [["Notebook 15", "originals/notebook/family.png"], ["Study", "originals/report/family.png"]]},
   {"title": "Households with and without children", "group": "Exploratory analysis", "files": [["Notebook 16", "originals/notebook/has-children.png"], ["R chunk 27", "originals/chunks/has-children.png"]]},
-  {"title": "Number of children", "group": "Exploratory analysis", "files": [["Notebook 17", "originals/notebook/children.png"], ["Report p. 17", "originals/report/children.png"], ["R chunk 28", "originals/chunks/children.png"]]},
-  {"title": "External score 1", "group": "External scores", "files": [["Notebook 7", "originals/notebook/score-1.png"], ["Report p. 18", "originals/report/score-1.png"], ["R chunk 16", "originals/chunks/score-1.png"]]},
-  {"title": "External score 2", "group": "External scores", "files": [["Notebook 8", "originals/notebook/score-2.png"], ["Report p. 18", "originals/report/score-2.png"]]},
-  {"title": "External score 3", "group": "External scores", "files": [["Notebook 9", "originals/notebook/score-3.png"], ["Report p. 18", "originals/report/score-3.png"], ["R chunk 18", "originals/chunks/score-3.png"]]},
-  {"title": "Mean of available scores", "group": "External scores", "files": [["Notebook 10", "originals/notebook/score-mean.png"], ["Report p. 18", "originals/report/score-mean.png"], ["R chunk 19", "originals/chunks/score-mean.png"]]},
-  {"title": "Four external score densities", "group": "External scores", "files": [["Slide 19", "originals/presentation/score-panel.png"]]},
-  {"title": "ROC for external score 1", "group": "External scores", "files": [["Notebook 18", "originals/notebook/roc-score-1.png"], ["Slide 20", "originals/presentation/roc-score-1.png"], ["Saved plot", "originals/exports/roc-score-1.png"]]},
-  {"title": "ROC for external score 2", "group": "External scores", "files": [["Notebook 19", "originals/notebook/roc-score-2.png"], ["Slide 20", "originals/presentation/roc-score-2.png"]]},
-  {"title": "ROC for external score 3", "group": "External scores", "files": [["Notebook 20", "originals/notebook/roc-score-3.png"], ["Slide 20", "originals/presentation/roc-score-3.png"], ["Saved plot", "originals/exports/roc-score-3.png"]]},
-  {"title": "Application and history table relationships", "group": "Feature engineering", "files": [["Report p. 5", "originals/report/schema.png"], ["Slide 8", "originals/report/schema.png"]]},
-  {"title": "Order of loan and applicant aggregation", "group": "Feature engineering", "files": [["Report p. 19", "originals/report/joins.png"], ["Slide 24", "originals/presentation/joins.png"]]},
-  {"title": "Missing values in the original combined data", "group": "Feature engineering", "files": [["Report p. 24", "originals/report/missing.png"], ["Saved plot", "originals/exports/missing.png"]]},
-  {"title": "Infinite values in the original combined data", "group": "Feature engineering", "files": [["Report p. 25", "originals/report/infinite.png"]]},
-  {"title": "Logistic regression ROC in the report", "group": "Training and validation", "files": [["Report p. 27", "originals/report/logit-report.png"]]},
-  {"title": "Logistic regression ROC in the presentation", "group": "Training and validation", "files": [["Slide 36", "originals/presentation/logit-slides.png"]]},
-  {"title": "Largest logistic coefficients", "group": "Training and validation", "files": [["Slide 37", "originals/presentation/coefficients.png"], ["Saved plot", "originals/exports/coefficients.png"]]},
+  {"title": "Number of children", "group": "Exploratory analysis", "files": [["Notebook 17", "originals/notebook/children.png"], ["Study", "originals/report/children.png"], ["R chunk 28", "originals/chunks/children.png"]]},
+  {"title": "External score 1", "group": "External scores", "files": [["Notebook 7", "originals/notebook/score-1.png"], ["Study", "originals/report/score-1.png"], ["R chunk 16", "originals/chunks/score-1.png"]]},
+  {"title": "External score 2", "group": "External scores", "files": [["Notebook 8", "originals/notebook/score-2.png"], ["Study", "originals/report/score-2.png"]]},
+  {"title": "External score 3", "group": "External scores", "files": [["Notebook 9", "originals/notebook/score-3.png"], ["Study", "originals/report/score-3.png"], ["R chunk 18", "originals/chunks/score-3.png"]]},
+  {"title": "Mean of available scores", "group": "External scores", "files": [["Notebook 10", "originals/notebook/score-mean.png"], ["Study", "originals/report/score-mean.png"], ["R chunk 19", "originals/chunks/score-mean.png"]]},
+  {"title": "Four external score densities", "group": "External scores", "files": [["Talk", "originals/presentation/score-panel.png"]]},
+  {"title": "ROC for external score 1", "group": "External scores", "files": [["Notebook 18", "originals/notebook/roc-score-1.png"], ["Talk", "originals/presentation/roc-score-1.png"], ["Saved plot", "originals/exports/roc-score-1.png"]]},
+  {"title": "ROC for external score 2", "group": "External scores", "files": [["Notebook 19", "originals/notebook/roc-score-2.png"], ["Talk", "originals/presentation/roc-score-2.png"]]},
+  {"title": "ROC for external score 3", "group": "External scores", "files": [["Notebook 20", "originals/notebook/roc-score-3.png"], ["Talk", "originals/presentation/roc-score-3.png"], ["Saved plot", "originals/exports/roc-score-3.png"]]},
+  {"title": "Application and history table relationships", "group": "Feature engineering", "files": [["Study", "originals/report/schema.png"], ["Talk", "originals/report/schema.png"]]},
+  {"title": "Order of loan and applicant aggregation", "group": "Feature engineering", "files": [["Study", "originals/report/joins.png"], ["Talk", "originals/presentation/joins.png"]]},
+  {"title": "Missing values in the combined data", "group": "Feature engineering", "files": [["Study", "originals/report/missing.png"], ["Saved plot", "originals/exports/missing.png"]]},
+  {"title": "Infinite values in the combined data", "group": "Feature engineering", "files": [["Study", "originals/report/infinite.png"]]},
+  {"title": "Logistic regression ROC in the Study run", "group": "Training and validation", "files": [["Study", "originals/report/logit-report.png"]]},
+  {"title": "Logistic regression ROC in the Talk run", "group": "Training and validation", "files": [["Talk", "originals/presentation/logit-slides.png"]]},
+  {"title": "Largest logistic coefficients", "group": "Training and validation", "files": [["Talk", "originals/presentation/coefficients.png"], ["Saved plot", "originals/exports/coefficients.png"]]},
   {"title": "Alternative coefficient selection", "group": "Training and validation", "files": [["Saved plot", "originals/exports/coefficients-alt.png"]]},
-  {"title": "XGBoost ROC", "group": "Training and validation", "files": [["Report p. 28", "originals/report/xgb.png"], ["Slide 38", "originals/presentation/xgb.png"]]},
-  {"title": "LightGBM ROC in the report", "group": "Training and validation", "files": [["Report p. 29", "originals/report/lgb-report.png"]]},
-  {"title": "LightGBM ROC in the presentation", "group": "Training and validation", "files": [["Slide 39", "originals/presentation/lgb-slides.png"], ["Saved plot", "originals/exports/lgb-slides.png"]]},
-  {"title": "Top 25 LightGBM features in the report", "group": "Training and validation", "files": [["Report p. 30", "originals/report/gain-report.png"], ["Saved plot", "originals/exports/gain-report.png"]]},
-  {"title": "LightGBM feature ranking in the presentation", "group": "Training and validation", "files": [["Slide 40", "originals/presentation/gain-slides.png"]]},
+  {"title": "XGBoost ROC", "group": "Training and validation", "files": [["Study", "originals/report/xgb.png"], ["Talk", "originals/presentation/xgb.png"]]},
+  {"title": "LightGBM ROC in the Study run", "group": "Training and validation", "files": [["Study", "originals/report/lgb-report.png"]]},
+  {"title": "LightGBM ROC in the Talk run", "group": "Training and validation", "files": [["Talk", "originals/presentation/lgb-slides.png"], ["Saved plot", "originals/exports/lgb-slides.png"]]},
+  {"title": "Top 25 LightGBM features in the Study run", "group": "Training and validation", "files": [["Study", "originals/report/gain-report.png"], ["Saved plot", "originals/exports/gain-report.png"]]},
+  {"title": "LightGBM feature ranking in the Talk run", "group": "Training and validation", "files": [["Talk", "originals/presentation/gain-slides.png"]]},
   {"title": "Training and validation AUC over iterations", "group": "Training and validation", "files": [["Saved plot", "originals/exports/learning.png"]]},
-  {"title": "Validation and Kaggle scores in the report", "group": "Training and validation", "files": [["Report p. 30", "originals/report/models-report.png"]]},
-  {"title": "Validation and Kaggle scores in the presentation", "group": "Training and validation", "files": [["Slide 41", "originals/presentation/models-slides.png"], ["Saved plot", "originals/exports/models-slides.png"]]},
-  {"title": "Comparison of the three model families", "group": "Training and validation", "files": [["Slide 42", "originals/presentation/model-notes.png"]]},
-  {"title": "Illustrative ROC curve", "group": "Background illustrations", "files": [["Report p. 3", "originals/report/roc-example.png"]]},
-  {"title": "Definition of ROC-AUC", "group": "Background illustrations", "files": [["Report p. 4", "originals/report/auc-equation.png"]]},
-  {"title": "Linear and logistic fits", "group": "Background illustrations", "files": [["Slide 31", "originals/presentation/logistic-concept.png"]]},
-  {"title": "Sequential tree updates", "group": "Background illustrations", "files": [["Slide 32", "originals/presentation/boosting.png"]]},
-  {"title": "Example of a tree prediction", "group": "Background illustrations", "files": [["Slide 32", "originals/presentation/tree.png"]]},
-  {"title": "Example of a candidate split", "group": "Background illustrations", "files": [["Slide 33", "originals/presentation/split-gain.png"]]},
-  {"title": "Level-wise and leaf-wise growth", "group": "Background illustrations", "files": [["Slide 34", "originals/presentation/growth.png"]]}
+  {"title": "Validation and Kaggle scores in the Study run", "group": "Training and validation", "files": [["Study", "originals/report/models-report.png"]]},
+  {"title": "Validation and Kaggle scores in the Talk run", "group": "Training and validation", "files": [["Talk", "originals/presentation/models-slides.png"], ["Saved plot", "originals/exports/models-slides.png"]]},
+  {"title": "Comparison of the three model families", "group": "Training and validation", "files": [["Talk", "originals/presentation/model-notes.png"]]},
+  {"title": "Illustrative ROC curve", "group": "Background illustrations", "files": [["Study", "originals/report/roc-example.png"]]},
+  {"title": "Definition of ROC-AUC", "group": "Background illustrations", "files": [["Study", "originals/report/auc-equation.png"]]},
+  {"title": "Linear and logistic fits", "group": "Background illustrations", "files": [["Talk", "originals/presentation/logistic-concept.png"]]},
+  {"title": "Sequential tree updates", "group": "Background illustrations", "files": [["Talk", "originals/presentation/boosting.png"]]},
+  {"title": "Example of a tree prediction", "group": "Background illustrations", "files": [["Talk", "originals/presentation/tree.png"]]},
+  {"title": "Example of a candidate split", "group": "Background illustrations", "files": [["Talk", "originals/presentation/split-gain.png"]]},
+  {"title": "Level-wise and leaf-wise growth", "group": "Background illustrations", "files": [["Talk", "originals/presentation/growth.png"]]}
 ];
 const byId = id => document.getElementById(id);
 const search = byId("search"), topic = byId("topic"), source = byId("source");
 const viewer = byId("viewer"), cards = byId("cards");
 const notes = {
-  "External scores":"Some original density charts use an income label for the score axis. Missing rates on archived ROC panels were hand-entered.",
-  "Training and validation":"The report and presentation describe different model runs. Compare source labels before comparing scores.",
-  "Feature engineering":"These diagrams describe the original feature set. The current pipeline has its own feature audit.",
-  "Background illustrations":"An explanatory illustration from the internship materials. External credits were unavailable in the supplied figure."
+  "External scores":"The density plots show the score in each title. Some axes are incorrectly labeled Income.",
+  "Training and validation":"I used different settings in the Study and Talk experiments.",
+  "Feature engineering":"I summarized each loan before joining it to an application.",
+  "Background illustrations":"These illustrations explain the methods. Individual credits are unavailable."
 };
 let filtered = [], current = 0;
-const original = item => item.files[0][0] !== "Rebuilt";
+const original = item => item.files[0][0] !== "Analysis";
 for (const name of [...new Set(data.map(item => item.group))].sort()) {
   topic.add(new Option(name,name));
 }
 function versionFor(item,collection) {
   if (!collection) return 0;
-  if (collection === "Original") return original(item) ? 0 : -1;
+  if (collection === "Collection") return original(item) ? 0 : -1;
   return item.files.findIndex(([label]) => label.startsWith(collection));
 }
 function selectFigures(collection,section,query) {
@@ -189,7 +189,7 @@ function render() {
     image.alt = ""; image.loading = "lazy"; image.src = url;
     const meta = document.createElement("span");
     const badge = document.createElement("small");
-    badge.textContent = original(item) ? "Original" : "Rebuilt";
+    badge.textContent = original(item) ? "Figure" : "Analysis";
     meta.append(badge,original(item) ?
       label+(item.files.length>1 ? "  +"+(item.files.length-1) : "") : item.group);
     const heading = document.createElement("strong");

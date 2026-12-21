@@ -1,12 +1,12 @@
 # 04 · Tune LightGBM inside the training split
 
-[Analysis guide](README.md) · [Search implementation](../R/tuning.R) · [Original training charts](../docs/originals/models.md) · [R Markdown](04-tuning.Rmd)
+[Analysis guide](README.md) · [Search implementation](../R/tuning.R) · [Training charts](../docs/originals/models.md) · [R Markdown](04-tuning.Rmd)
 
 
 
 ## Keep model selection separate from evaluation
 
-The original R work explored Bayesian optimization. Its complete trial history was unavailable. This chapter documents a **new nine-trial search** on the application table. The code saves each candidate, every evaluation round and all three fold scores.
+I tuned LightGBM to see whether I could improve on the fixed 600-round fit. I ran nine trials and saved every configuration, boosting round and fold score.
 
 | Partition | Applications | Positive cases | Use |
 | --- | ---: | ---: | --- |
@@ -44,7 +44,7 @@ The grid excludes leaf counts above `2^max_depth`. A bagging frequency of one ac
 
 ## Reproduce the first adaptive choice
 
-Five random configurations initialize the search. For each of the next four choices a Gaussian process estimates the possible improvement over the best inner AUC seen so far. A candidate can look attractive because it has a high estimated score or because the estimate is uncertain.
+I began with five random configurations. For each of the next four trials I used a Gaussian process to estimate the expected improvement over my best inner validation AUC. This lets me explore a less certain candidate even when its predicted mean is slightly lower.
 
 
 ``` r
@@ -86,7 +86,7 @@ knitr::kable(trials[c("trial", "candidate", "method", "best_round", "evaluated",
 |     8|       34|Expected improvement |        424|        450|  0.760532|
 |     9|       19|Expected improvement |        419|        450|  0.759855|
 
-The very first draw remained the best. Trials 6 and 8 came close. Nine evaluations cover only a small fraction of 192 possibilities. Calling the selected settings optimal would overstate what this search establishes.
+My first draw kept its lead. Trials 6 and 8 came close. I tried nine of the 192 configurations, so a wider search could still change the result.
 
 ## Choose a round as well as a configuration
 
@@ -151,7 +151,7 @@ c(mean_auc = mean(folds$roc_auc), sd_auc = sd(folds$roc_auc))
 
 Each fold relearns the design matrix from its fitting rows. The AUC range, roughly 0.7572 to 0.7664, gives context for tiny differences between settings. The folds overlap the data used to choose the settings, so this is a stability check. A nested estimate would require repeating the entire search within each fold.
 
-Finally, the script relearns preprocessing on all 215,258 training examples and fits a 417-round model before scoring the outer validation rows.
+I refit the preprocessing on all 215,258 training examples and trained a 417-round model with a learning rate of 0.035, 31 leaves, depth 9 and at least 180 rows per leaf. I sampled 55% of the features and 70% of the rows per tree. I then scored the outer validation set.
 
 ```sh
 Rscript scripts/tune.R demo

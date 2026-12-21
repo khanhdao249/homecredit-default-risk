@@ -1,4 +1,4 @@
-# Keep the original stratification and row order for the historical replay.
+# Keep stratification and row order consistent across the model comparisons.
 training_rows <- function(y) {
   if (!is.numeric(y) || any(!y %in% 0:1) || min(tabulate(y + 1, 2)) < 4) {
     stop("TARGET needs both 0 and 1, with at least four rows per class.")

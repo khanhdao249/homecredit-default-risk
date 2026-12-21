@@ -1,54 +1,58 @@
-# HOMECREDIT Default Risk
+# Machine learning for loan application review
 
-**Dao Viet Khanh** · Retail credit risk internship project · R
+**Dao Viet Khanh** · HOMECREDIT Default Risk · R
 
-How many cases of payment difficulty could a model identify if only one application in ten could be reviewed? In a validation sample of **92,253 applications**, tuned LightGBM ranked **2,572 of 7,447 positive cases** in the top tenth. That is **34.54% recall** at **27.88% precision**.
+I built credit risk models to answer a question about loan approval. If a team can review one application in ten, how many applicants who later experience payment difficulty could it identify? I used 307,511 labeled HOMECREDIT applications. The outcome records payment difficulty, so I evaluated the models as a way to prioritize review. The data do not tell me which applications should be approved.
 
-[Read the walkthrough](analysis/README.md) · [Browse original figures](docs/originals/README.md) · [Explore rebuilt charts](docs/figures/README.md) · [Four-page case study](docs/case-study.pdf)
+[Slides](docs/slides.pdf) · [Case study](docs/case-study.pdf) · [R analysis](analysis/README.md) · [Charts](docs/figures/README.md) · [Results and methods](results/README.md)
 
-![Positive cases captured as the review pool increases, compared with random ordering](docs/figures/capture.png)
+## What I gained from boosted trees
 
-## Follow the project
+I held the review budget at 9,226 applications. **Tuned LightGBM identified 212 more cases than ridge logistic regression** and just two more than XGBoost. I compared the four models on the same 92,253 validation applications, with the same 84 inputs and 7,447 cases of payment difficulty.
 
-| Stage | What happens | R implementation |
-| --- | --- | --- |
-| [01 · Exploratory data analysis](analysis/01-exploration.md) | Examine 307,511 labeled applications, compare outcome groups and test each external score | [Exploration](R/exploration.R) |
-| [02 · Feature engineering](analysis/02-features.md) | Derive ratios, resolve missing values and summarize six related credit tables | [Applications](R/features.R) · [Loan histories](R/history.R) |
-| [03 · Model training](analysis/03-training.md) | Fit ridge logistic regression, XGBoost and two LightGBM variants on the same split | [Training](R/compare.R) |
-| [04 · Tuning](analysis/04-tuning.md) | Inspect nine LightGBM trials, per-round learning curves and three validation folds | [Bayesian search](R/tuning.R) |
-| [05 · Validation](analysis/05-validation.md) | Compare ranking, review capacity, calibration, Brier score and log loss | [Metrics](R/evaluation.R) · [Diagnostics](R/diagnostics.R) |
-
-## Application-only results
-
-The positive class, `TARGET = 1`, represents payment difficulty. It accounts for 8.07% of the [HOMECREDIT competition data](https://www.kaggle.com/competitions/home-credit-default-risk/data). All five fits used the same stratified split. The tuning search used only the training partition. Each model's highest-scored tenth contains 9,226 applications.
-
-| Model | Inputs | ROC-AUC | Average precision | Cases in top 10% |
+| Model | ROC-AUC | Average precision | Cases in the top 10% | Recall |
 | --- | ---: | ---: | ---: | ---: |
-| Ridge logistic regression | 84 | 0.7466 | 0.2214 | 2,360 |
-| XGBoost | 84 | 0.7651 | 0.2477 | 2,570 |
-| LightGBM | 84 | 0.7671 | 0.2498 | 2,558 |
-| Reduced LightGBM | 25 | 0.7633 | 0.2456 | 2,543 |
-| Tuned LightGBM | 84 | **0.7672** | **0.2502** | **2,572** |
+| Ridge logistic regression | 0.7466 | 0.2214 | 2,360 | 31.69% |
+| XGBoost | 0.7651 | 0.2477 | 2,570 | 34.51% |
+| Fixed LightGBM | 0.7671 | 0.2498 | 2,558 | 34.35% |
+| Tuned LightGBM | 0.7672 | 0.2502 | 2,572 | 34.54% |
 
-Tuning selected 417 rounds and gained 14 cases over fixed LightGBM. XGBoost came within two cases of the tuned fit at this cutoff. These small differences on a shared validation sample give limited evidence that the ordering would persist on new data.
+I would keep logistic regression as my benchmark. I can trace a prediction to the contribution of each input on the log-odds scale. Its main limitation is that I have to specify nonlinear terms and interactions myself. Boosted trees can learn those relationships directly. Explaining one applicant’s score is harder because the prediction combines hundreds of trees. A feature’s overall importance tells me little about why a particular applicant ranked highly.
 
-## From the original internship
+## Which features helped?
 
-![Original validation ROC-AUC as the number of ranked predictors increases](docs/figures/feature-count.png)
+I tested four ratios that express the size of a loan relative to the annuity, income and price of the goods. I also combined the three external scores using their mean, range endpoints, availability, squares and products. I kept the individual scores in every model and [refit both models four times](analysis/02-features.md) with the split and hyperparameters held constant.
 
-The historical [20-run feature experiment](results/feature_sweep.csv) reached **0.7877 ROC-AUC with 100 inputs**. Expanding to 300 added about 0.0029. A separate replay of the saved 387-input matrix reached 0.7903. It used preprocessing performed before the split and validation-based early stopping. The [case study](analysis/study.md) and [results guide](results/README.md) explain why this comparison differs from the application-only results.
+| Application fields | Ridge ROC-AUC | LightGBM ROC-AUC |
+| --- | ---: | ---: |
+| Core fields | 0.7431 | 0.7590 |
+| Core plus loan ratios | 0.7464 | 0.7674 |
+| Core plus score summaries and interactions | 0.7434 | 0.7596 |
+| Core plus both groups | 0.7466 | 0.7671 |
 
-### Figure archive
+**The ratios gave me the largest improvement.** They raised LightGBM’s ROC-AUC by 0.0084 and brought 39 more cases into the review queue. Adding the score features on top barely changed ROC-AUC, even though the mean external score accounted for about 22% of split gain in the full model. I would test the simpler ratio model again on a later period.
 
-**Offline viewer** · Open [docs/gallery.html](docs/gallery.html) in a browser after downloading and extracting the repository. Search by subject, filter by collection, and switch between original versions. The Markdown galleries above work directly on GitHub.
+![Payment difficulty rates by mean available external score](docs/figures/score-bands.png)
 
-The [complete index](docs/originals/README.md) links 95 source appearances across 47 topics, including all 20 notebook plots. One identical diagram is shared between the report and slides, leaving 94 distinct files. Source variants appear together. The [22 rebuilt figures](docs/figures/README.md) include charts for which only code or numbers survived, alongside new diagnostics.
+## How I built the models
 
-[Exploration](docs/originals/exploration.md) · [External scores](docs/originals/scores.md) · [Feature engineering](docs/originals/engineering.md) · [Models and validation](docs/originals/models.md) · [Method illustrations](docs/originals/concepts.md)
+| Stage | My approach |
+| --- | --- |
+| [Exploratory analysis](analysis/01-exploration.md) | I compared distributions, group sizes and external score coverage. Only 8.07% of applications had a recorded payment difficulty. |
+| [Cleaning and feature engineering](analysis/02-features.md) | I replaced invalid employment dates, handled missing scores, created loan ratios and grouped partial payments by installment before joining histories. |
+| [Training](analysis/03-training.md) | I used a stratified 70/30 split and learned medians, category levels and missing-value indicators from the training rows. |
+| [Fine-tuning](analysis/04-tuning.md) | I tested nine LightGBM configurations on an inner split, selected 417 rounds and checked the settings across three folds. |
+| [Validation](analysis/05-validation.md) | I evaluated ranking, precision, recall, calibration and loss. I also counted how many cases I would miss at different review budgets. |
 
-## Run locally
+The tuned model missed 4,875 cases at the 10% cutoff. Of the 9,226 applications it flagged, 6,654 had no recorded payment difficulty. I would use this cutoff to study review capacity. I would need a later validation sample, subgroup checks and the costs of errors before recommending a lending policy.
 
-From the repository root with R installed, try the demo on 3,000 generated applications. No Kaggle download is needed for these steps.
+## Explore the project
+
+I explain the trade-offs and separate credit history experiment in the [full analysis](analysis/study.md). The [plot index](docs/figures/README.md) covers the 22 charts generated by the R scripts. My [figure collection](docs/originals/README.md) includes 94 additional plots and diagrams. To search the entire collection offline, extract the repository and open [the gallery](docs/gallery.html) in a browser.
+
+## Reproduce the analysis
+
+From the repository root, run the tests and a demonstration with simulated applications. The renderer uses the saved aggregate results for the published charts and tables.
 
 ```sh
 Rscript scripts/install.R --analysis
@@ -59,15 +63,14 @@ Rscript scripts/tune.R demo
 Rscript scripts/render.R
 ```
 
-To reproduce the application-only runs, follow [data setup](data/README.md) and place `application_train.csv` in `data/raw/`.
+For the full application models, follow the [data setup](data/README.md) and place `application_train.csv` in `data/raw/`.
 
 ```sh
 Rscript scripts/profile.R data/raw
 Rscript scripts/explore.R data/raw
+Rscript scripts/feature_groups.R data/raw
 Rscript run.R application data/raw
 Rscript scripts/tune.R application data/raw
 ```
 
-The optional history workflow uses six additional tables. Its joins, fits, tuning and test export were checked with synthetic records because the complete raw history export was unavailable. The original prepared matrix is separate and stays local.
-
-Rebuilt plots and notebooks use the curated [results](results/README.md). New local runs write to `artifacts/`. Raw records, trained objects and prediction files are excluded from Git. The project studies a competition dataset. A validation ranking alone cannot establish suitability for lending decisions.
+I tested the optional six-table history pipeline on synthetic records. I evaluated the separate credit history model on a prepared matrix. Local runs write to `artifacts/`. I keep applicant records, fitted models and predictions out of Git.

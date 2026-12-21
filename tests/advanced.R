@@ -78,6 +78,16 @@ for (dir in c("application", "tuning", "replay")) {
               near(tail(line$share, 1), 1), near(tail(line$recall, 1), 1))
   }
 }
+# Compare the two all-field refits with the fixed application models.
+groups <- read_result("application", "feature_groups")
+full <- subset(groups, group == "All")
+fixed <- read_result("application", "performance")
+stopifnot(nrow(groups) == 8L, all(table(groups$group, groups$model) == 1L),
+          all(groups$top_scored == ceiling(s$rows[2] * .10)),
+          near(groups$positives_in_top / s$positives[2], groups$recall_at_10pct))
+for (nm in names(fixed)[-1]) {
+  stopifnot(near(full[[nm]], fixed[[nm]][match(full$model, fixed$model)]))
+}
 # Verify every locally linked file in all Markdown documents.
 files <- c("README.md", list.files(c("analysis", "results", "data", "docs"),
                                   pattern = "[.](Rmd|md)$", recursive = TRUE, full.names = TRUE))
