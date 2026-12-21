@@ -1,0 +1,2 @@
+"features","rounds","model","roc_auc","average_precision","top_scored","positives_in_top","recall_at_10pct","brier","log_loss"
+84,417,"Tuned LightGBM",0.767183058592915,0.250157298866453,9226,2572,0.345373976097757,0.0674227229904627,0.243696871753464
